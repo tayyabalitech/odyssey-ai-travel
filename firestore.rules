@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // --- Trips ---
+    match /trips/{tripId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isOwner(resource.data.userId);
+      allow create: if isSignedIn() && isOwner(request.resource.data.userId) 
+                    && isValidTrip(request.resource.data);
+      allow update: if isOwner(resource.data.userId) 
+                    && isOwner(request.resource.data.userId)
+                    && isValidTrip(request.resource.data);
+      allow delete: if isOwner(resource.data.userId);
+    }
+
+    function isValidTrip(data) {
+      return data.keys().hasAll(['userId', 'destination', 'createdAt'])
+             && data.userId is string
+             && data.destination is string && data.destination.size() <= 200
+             && data.createdAt == request.time;
+    }
+
+    // --- Reviews ---
+    match /reviews/{reviewId} {
+      allow read: if true; // Reviews are public
+      allow create: if isSignedIn() && isOwner(request.resource.data.userId)
+                    && isValidReview(request.resource.data);
+      allow update: if isOwner(resource.data.userId)
+                    && isValidReview(request.resource.data)
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['comment', 'rating']);
+      allow delete: if isOwner(resource.data.userId);
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['userId', 'targetId', 'targetType', 'rating', 'createdAt'])
+             && data.rating is number && data.rating >= 1 && data.rating <= 5
+             && data.targetId is string
+             && data.createdAt == request.time;
+    }
+
+    // --- Agencies ---
+    match /agencies/{agencyId} {
+      allow read: if true;
+      allow write: if false; // Only manageable via admin console or backend (not part of this app's user flow for now)
+    }
+  }
+}

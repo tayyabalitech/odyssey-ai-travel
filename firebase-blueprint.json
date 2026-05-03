@@ -1,0 +1,73 @@
+{
+  "entities": {
+    "Trip": {
+      "title": "Trip Plan",
+      "description": "A user's planned trip itinerary and preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The UID of the user who owns this trip." },
+        "destination": { "type": "string", "description": "The target area or city." },
+        "preferences": {
+          "type": "object",
+          "properties": {
+            "mode": { "type": "string", "enum": ["agency", "self"] },
+            "budget": { "type": "string" },
+            "interests": { "type": "array", "items": { "type": "string" } },
+            "transport": { "type": "string" }
+          }
+        },
+        "itinerary": {
+          "type": "array",
+          "items": { "type": "object" }
+        },
+        "suggestedAgencies": { "type": "array", "items": { "type": "object" } },
+        "suggestedPlaces": { "type": "array", "items": { "type": "object" } },
+        "route": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "destination", "createdAt"]
+    },
+    "Review": {
+      "title": "User Review",
+      "description": "Reviews for destinations, agencies, or hotels.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "targetId": { "type": "string", "description": "The ID of the place, agency, or hotel being reviewed." },
+        "targetType": { "type": "string", "enum": ["place", "agency", "hotel", "restaurant"] },
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "targetId", "rating", "createdAt"]
+    },
+    "Agency": {
+      "title": "Travel Agency",
+      "description": "Information about a travel agency.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "rates": { "type": "string" },
+        "facilities": { "type": "array", "items": { "type": "string" } },
+        "destinations": { "type": "array", "items": { "type": "string" } },
+        "rating": { "type": "number" }
+      },
+      "required": ["name"]
+    }
+  },
+  "firestore": {
+    "/trips/{tripId}": {
+      "schema": "Trip",
+      "description": "Collection of user trip plans."
+    },
+    "/reviews/{reviewId}": {
+      "schema": "Review",
+      "description": "Collection of user reviews."
+    },
+    "/agencies/{agencyId}": {
+      "schema": "Agency",
+      "description": "Collection of available travel agencies."
+    }
+  }
+}

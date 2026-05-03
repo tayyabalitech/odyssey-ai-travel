@@ -1,0 +1,6 @@
+{
+  "name": "OdysseyAI",
+  "description": "An AI-powered travel planning application that suggests destinations based on preferences, provides agency options or self-planned itineraries, and helps visualize travel routes with real-time booking integrations and reviews.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["AI Trip Planning", "Real-time Booking", "Community Reviews", "Route Optimization"]
+}
